@@ -1,3 +1,4 @@
+import { beginRun } from "./scoreRun";
 import { create } from "zustand";
 import type { DistrictId } from "@/world/districts";
 import type { RoomScene } from "@/world/interiors";
@@ -227,6 +228,7 @@ export const useCityStore = create<CityState>((set, get) => ({
   setMapOpen: (mapOpen) => set({ mapOpen }),
   setActivity: (activity) => set({ activity, panel: null, nearby: null }),
   startRace: () => {
+    beginRun("rally");
     set({ race: { phase: "grid", laps: 3, lap: 0, position: 1, racers: 4, goAt: 0 }, panel: null, nearby: null, seat: null });
     if (get().scene !== "arcade") get().goTo("arcade");
   },

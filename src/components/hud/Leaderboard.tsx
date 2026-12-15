@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLiveData } from "@/state/liveData";
+import { currentRun } from "@/state/scoreRun";
 
 /**
  * The Arcade Pier leaderboard for one game, shown on its game-over screen: the top 10 and a form to
@@ -62,7 +63,7 @@ export function Leaderboard({ game, score, unit = "" }: { game: Game; score: num
     const res = await fetch("/api/scores", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ game, name: name.trim(), score }),
+      body: JSON.stringify({ game, name: name.trim(), score, run: (await currentRun(game)) ?? "" }),
     }).catch(() => null);
     if (res?.ok) {
       setSent(true);

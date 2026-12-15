@@ -1,6 +1,7 @@
 import { createHmac, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { cookies, headers } from "next/headers";
+import { hit, visitor } from "@/server/limit";
 
 /**
  * Sign-in for /admin: one account (the owner), email and password.
@@ -12,8 +13,8 @@ import { cookies, headers } from "next/headers";
  *  - AUTH_SECRET: a long random string that signs the session cookie
  *
  * A successful sign-in sets an httpOnly, signed cookie good for 7 days. Its signature also covers the
- * password hash, so changing the password signs out every open session. Wrong attempts are limited to
- * 5 per 15 minutes per IP address.
+ * password hash, so changing the password signs out every open session. Sign-in is limited to 5 tries
+ * per 15 minutes per IP address.
  */
 
 export const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "wouroudelkhaldi@gmail.com").trim().toLowerCase();
@@ -42,27 +43,17 @@ async function passwordMatches(password: string) {
   return equal(actual, expected);
 }
 
-const attempts = new Map<string, number[]>();
-function tooManyAttempts(ip: string) {
-  const now = Date.now();
-  const recent = (attempts.get(ip) ?? []).filter((t) => now - t < 15 * 60_000);
-  attempts.set(ip, recent);
-  return recent.length >= 5;
-}
-
 /** Checks the email and password; on success sets the session cookie. Returns an error message or null. */
 export async function signInWithPassword(email: string, password: string): Promise<string | null> {
   if (!authConfigured) return "Sign-in isn't set up yet (ADMIN_PASSWORD_HASH and AUTH_SECRET).";
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (tooManyAttempts(ip)) return "Too many tries. Wait 15 minutes and try again.";
+  // every try counts, right or wrong, before the password is looked at
+  if ((await hit(`sign-in:${visitor(await headers())}`, 15 * 60_000)) > 5) return "Too many tries. Wait 15 minutes and try again.";
   const emailOk = equal(Buffer.from(email.trim().toLowerCase()), Buffer.from(ADMIN_EMAIL));
   // Always run the slow hash, so a wrong email takes as long as a wrong password.
   const passwordOk = await passwordMatches(password.slice(0, 200));
   if (!emailOk || !passwordOk) {
-    attempts.get(ip)!.push(Date.now());
     return "Wrong email or password.";
   }
-  attempts.delete(ip);
   const expires = Math.floor(Date.now() / 1000) + MAX_AGE;
   (await cookies()).set(COOKIE, `${expires}.${sign(expires)}`, {
     httpOnly: true,

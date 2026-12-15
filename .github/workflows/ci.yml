@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AUTH_SECRET: only-for-the-checks-0123456789abcdefghij
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: The city, the résumé and the arcade answer
+        run: |
+          npm start & npx --yes wait-on -t 60000 http-get://localhost:3000/resume
+          curl -fsS http://localhost:3000/ | grep -q "Wouroud"
+          curl -fsS http://localhost:3000/resume | grep -q "Wouroud El Khaldi"
+          curl -fsS -X POST -H "content-type: application/json" -d '{"game":"stack"}' http://localhost:3000/api/scores/start | grep -q '"run":"stack\.'

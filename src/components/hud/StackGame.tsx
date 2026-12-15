@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCityStore } from "@/state/useCityStore";
 import { sfx } from "@/world/sfx";
+import { beginRun } from "@/state/scoreRun";
 import { Leaderboard } from "./Leaderboard";
 import { track } from "@/state/progress";
 
@@ -106,6 +107,7 @@ export function StackGame() {
     if (g.phase === "ready") {
       g.phase = "playing";
       setPhase("playing");
+      beginRun("stack");
     }
     const prev = g.stack[g.stack.length - 1];
     const cur = g.cur;

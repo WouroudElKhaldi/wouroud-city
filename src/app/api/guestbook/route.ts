@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { db } from "@/server/db";
+import { hit, visitor } from "@/server/limit";
 
 /**
  * The city guestbook. GET gives the 30 newest notes the owner hasn't hidden; POST adds one
@@ -12,15 +13,6 @@ const postSchema = z.object({
   from: z.string().trim().max(32).optional(),
   message: z.string().trim().min(2).max(200),
 });
-
-const recent = new Map<string, number[]>();
-function tooMany(ip: string) {
-  const now = Date.now();
-  const list = (recent.get(ip) ?? []).filter((t) => now - t < 600_000);
-  list.push(now);
-  recent.set(ip, list);
-  return list.length > 3;
-}
 
 /** Plain text only: no control characters, no markup, single spaces. */
 const clean = (text: string) =>
@@ -56,8 +48,7 @@ export async function POST(request: Request) {
   const message = clean(body.data.message);
   if (!name || message.length < 2) return Response.json({ error: "Write a name and a short note." }, { status: 400 });
   if (spammy(message) || spammy(name) || spammy(from)) return Response.json({ error: "No links in the guestbook, please." }, { status: 400 });
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (tooMany(ip)) return Response.json({ error: "Thanks! You've signed a few times already, try again later." }, { status: 429 });
+  if ((await hit(`guestbook:${visitor(request.headers)}`, 600_000)) > 3) return Response.json({ error: "Thanks! You've signed a few times already, try again later." }, { status: 429 });
   try {
     const database = await db();
     if (!database) return Response.json({ offline: true }, { status: 503 });
