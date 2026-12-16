@@ -1,6 +1,6 @@
 # Wouroud's City
 
-The 3D portfolio of **Wouroud El Khaldi**, Mid-Senior Full Stack Software Engineer (Tripoli, Lebanon).
+The 3D portfolio of **Wouroud El Khaldi**, Mid-level Full Stack Software Engineer (Tripoli, Lebanon).
 
 Instead of scrolling a page, you walk a small city. Central Plaza connects eight districts, and every
 building in them is generated from portfolio data:
@@ -17,6 +17,18 @@ building in them is generated from portfolio data:
 | Arcade Pier | **Full Stack**, a block-stacking game (HTML → CSS → JS → React → Node…) |
 
 Recruiters can skip straight to the 2D résumé at `/resume` or download the PDF CV.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/plaza-laptop.webp" width="74%" alt="Central Plaza on a laptop" />
+  <img src="docs/screenshots/plaza-phone.webp" width="22%" alt="Central Plaza on a phone" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/skill-downtown-laptop.webp" width="74%" alt="Skill Downtown on a laptop" />
+  <img src="docs/screenshots/skill-downtown-phone.webp" width="22%" alt="Skill Downtown on a phone" />
+</p>
 
 ## Features
 
@@ -66,4 +78,3 @@ architecture and `tasks.md` for the roadmap.
 - Sky light: [Poly Haven](https://polyhaven.com) (CC0); bark texture: Poly Haven "Bark Brown 02" (CC0)
 - Font for 3D labels: Inter (SIL OFL 1.1), via Fontsource
 - Everything else (trees and plants, outdoor textures, buildings, rooms, games, sounds) is generated in code
-- Everything else (landmarks, buildings, emblems, hijab, sounds) is generated in code.
