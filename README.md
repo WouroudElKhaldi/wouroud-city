@@ -68,8 +68,7 @@ Next.js 16 (App Router) · TypeScript · React Three Fiber · drei · Rapier phy
 controller · Zustand · Zod · @react-three/postprocessing · Tailwind CSS 4.
 
 All content lives in `src/content/seed.ts`, validated by `src/content/schema.ts`. The world is pure
-data → layout (`src/world/`) → components (`src/components/city/`). See `HANDOFF.md` for the
-architecture and `tasks.md` for the roadmap.
+data → layout (`src/world/`) → components (`src/components/city/`).
 
 ## Credits
 
